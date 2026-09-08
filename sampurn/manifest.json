@@ -1,0 +1,9 @@
+{
+  "name": "Sampūrṇ",
+  "short_name": "Sampūrṇ",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#181714",
+  "theme_color": "#181714",
+  "description": "Fill your day, feel complete."
+}
