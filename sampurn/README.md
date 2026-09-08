@@ -119,8 +119,8 @@ The entire experience focuses on:
 
 # 🔐 Security
 
-- Firebase Authentication enabled
-- Firestore protected with security rules
+- Supabase Authentication enabled
+- Supabase protected with security rules
 - API key restricted to allowed domains
 
 ---
