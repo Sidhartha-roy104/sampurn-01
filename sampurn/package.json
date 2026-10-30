@@ -3,5 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node scripts/generate-config.mjs" }
+  "scripts": {
+    "build": "node scripts/generate-config.mjs",
+    "start": "npx -y serve .",
+    "dev": "npx -y serve ."
+  }
 }

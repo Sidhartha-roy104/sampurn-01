@@ -89,5 +89,122 @@ const DB = (() => {
     return streak;
   }
 
-  return { getHabitsForDate, getHabitsForDates, getAllDates, addHabit, toggleHabit, deleteHabit, searchNotes, calcStreak };
+  /* ── Pocket Attachments (Images & PDFs) ── */
+  async function getAttachmentsForDate(userId, dateStr) {
+    const { data, error } = await supabaseClient
+      .from('note_attachments')
+      .select('*')
+      .eq('userId', userId)
+      .eq('note_date', dateStr)
+      .order('created_at', { ascending: true });
+    if (error) {
+      // If table doesn't exist yet, warn gracefully rather than breaking notes
+      console.warn('[DB] note_attachments fetch notice:', error.message);
+      return [];
+    }
+    return data || [];
+  }
+
+  async function uploadPocketFile(userId, dateStr, file) {
+    const safeName = (file.name || 'file').replace(/[^a-zA-Z0-9._-]/g, '_');
+    const filePath = `${userId}/${dateStr}/${Date.now()}_${safeName}`;
+    const { data, error } = await supabaseClient.storage
+      .from('pocket_files')
+      .upload(filePath, file, { cacheControl: '3600', upsert: false });
+    if (error) throw error;
+    return { filePath: data?.path || filePath, safeName };
+  }
+
+  async function addAttachmentRecord(userId, dateStr, meta) {
+    const { data, error } = await supabaseClient
+      .from('note_attachments')
+      .insert({
+        userId,
+        note_date: dateStr,
+        file_name: meta.fileName,
+        file_path: meta.filePath,
+        file_size: meta.fileSize || 0,
+        file_type: meta.fileType || 'application/octet-stream'
+      })
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function deleteAttachment(attachmentId, filePath) {
+    // Delete record from DB
+    if (attachmentId) {
+      const { error: dbErr } = await supabaseClient
+        .from('note_attachments')
+        .delete()
+        .eq('id', attachmentId);
+      if (dbErr) console.warn('[DB] attachment delete db warning:', dbErr.message);
+    }
+    // Delete physical file from Supabase Storage
+    if (filePath) {
+      const { error: stErr } = await supabaseClient.storage
+        .from('pocket_files')
+        .remove([filePath]);
+      if (stErr) console.warn('[DB] storage remove warning:', stErr.message);
+    }
+  }
+
+  async function downloadAttachment(filePath, fileName) {
+    try {
+      const { data, error } = await supabaseClient.storage
+        .from('pocket_files')
+        .download(filePath);
+      if (error) throw error;
+
+      const blobUrl = URL.createObjectURL(data);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = fileName || 'download';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 20000);
+    } catch (err) {
+      console.warn('[DB] direct download failed, falling back to signed URL:', err);
+      // Fallback: create signed URL (valid for 60 seconds)
+      const { data: signed, error: signErr } = await supabaseClient.storage
+        .from('pocket_files')
+        .createSignedUrl(filePath, 60);
+      if (signErr) throw signErr;
+      if (signed?.signedUrl) {
+        window.open(signed.signedUrl, '_blank');
+      }
+    }
+  }
+
+  async function getAttachmentPreviewUrl(filePath) {
+    try {
+      const { data, error } = await supabaseClient.storage
+        .from('pocket_files')
+        .createSignedUrl(filePath, 3600);
+      if (error) return null;
+      return data?.signedUrl || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  return {
+    getHabitsForDate,
+    getHabitsForDates,
+    getAllDates,
+    addHabit,
+    toggleHabit,
+    deleteHabit,
+    searchNotes,
+    calcStreak,
+    getAttachmentsForDate,
+    uploadPocketFile,
+    addAttachmentRecord,
+    deleteAttachment,
+    downloadAttachment,
+    getAttachmentPreviewUrl
+  };
 })();
+

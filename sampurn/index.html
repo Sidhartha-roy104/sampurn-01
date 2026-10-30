@@ -252,15 +252,46 @@
         id="notes-input"
         placeholder="Write anything on your mind...&#10;Quick thoughts, plans, quotes...&#10;Save it before you forget it."
       ></textarea>
+
+      <!-- POCKET DROP (IMAGES & PDFS) -->
+      <div id="notes-dropzone" class="notes-dropzone">
+        <div class="notes-drop-bar">
+          <div class="notes-drop-title">
+            <span class="notes-drop-icon">📎</span>
+            <span>Pocket Drop</span>
+            <span class="notes-drop-sub">Images &amp; PDFs</span>
+          </div>
+          <button type="button" id="notes-upload-btn" class="notes-upload-btn">
+            + Attach
+          </button>
+          <input 
+            type="file" 
+            id="notes-file-input" 
+            accept="image/*,application/pdf" 
+            multiple 
+            class="hidden-file-input"
+          />
+        </div>
+
+        <div id="notes-upload-status" class="notes-upload-status hidden">
+          <div class="notes-spinner"></div>
+          <span id="notes-upload-status-text">Uploading...</span>
+        </div>
+
+        <div id="notes-attachments-list" class="notes-attachments-list"></div>
+      </div>
     </div>
 
     <div id="notes-results-wrap" class="notes-results-wrap hidden">
       <div id="notes-results" class="notes-results"></div>
     </div>
 
-    <p class="notes-save">
-      Auto-saved ✨
-    </p>
+    <div class="notes-footer">
+      <p class="notes-save" id="notes-save-status">
+        Auto-saved ✨
+      </p>
+      <span class="notes-sync-hint" title="Syncs across all signed-in devices">☁️ Cross-device sync</span>
+    </div>
 
   </div>
 
