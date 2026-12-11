@@ -6,47 +6,24 @@ const App = (() => {
   const TABS = ['today','calendar','history'];
   let _active = 'today';
 
-  // async function boot(user) {
-  //   _active = 'today';
-  //   _setGreeting(user.name);
-  //   _setMotivator();
-
-  //   // Reset tab to today
-  //   _switchTab('today', false);
-
-  //   // Init all modules
-  //   await Tasks.init(user.id);
-  //   await Calendar.init(user.id);
-  //   History.init(user.id);
-  //   Notes.init(user.id);
-
-  //   // Start real-time clock; midnight callback
-  //   Clock.start(async newDate => {
-  //     _setGreeting(user.name);
-  //     await Tasks.newDay(newDate);
-  //     Notes.newDay(newDate);
-  //   });
-  // }
-async function boot(user) {
-  console.log("BOOT USER:", user);
-
-  _active = 'today';
-  _setGreeting(user.name);
-  _setMotivator();
-
-  _switchTab('today', false);
-
-  await Tasks.init(user.id);
-  await Calendar.init(user.id);
-  History.init(user.id);
-  Notes.init(user.id);
-
-  Clock.start(async newDate => {
+  function boot(user) {
+    _active = 'today';
     _setGreeting(user.name);
-    await Tasks.newDay(newDate);
-    Notes.newDay(newDate);
-  });
-}
+    _setMotivator();
+
+    _switchTab('today', false);
+
+    Clock.start(async newDate => {
+      _setGreeting(user.name);
+      await Tasks.newDay(newDate);
+      Notes.newDay(newDate);
+    });
+
+    Tasks.init(user.id);
+    Calendar.init(user.id);
+    History.init(user.id);
+    Notes.init(user.id);
+  }
   function tab(name) { _switchTab(name, true); }
 
   function _switchTab(name, lazy) {
@@ -82,7 +59,7 @@ async function boot(user) {
 
   /* ── Page load: expose globals, hand off to Auth ── */
   function _onLoad() {
-    window.App     = { boot, tab };
+    window.App     = { boot, tab, setGreeting: _setGreeting };
     window.Auth    = Auth;
     window.Tasks   = Tasks;
     window.Calendar= Calendar;
@@ -97,5 +74,5 @@ async function boot(user) {
     _onLoad();
   }
 
-  return { boot, tab };
+  return { boot, tab, setGreeting: _setGreeting };
 })();

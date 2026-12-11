@@ -10,7 +10,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/css/main.css"/>
   <link rel="manifest" href="manifest.json">
   
@@ -26,20 +25,51 @@
       <h1 class="auth-title">Sampūrṇ</h1>
       <p class="auth-sub">"Fill your day, feel complete."</p>
     </div>
-    <p class="auth-desc">Sign in to save your habits across all devices.</p>
-    <p class="auth-error" id="auth-err"></p>
-    <button class="google-btn" id="google-btn" onclick="Auth.googleSignIn()">
-      <svg width="20" height="20" viewBox="0 0 48 48">
-        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-      </svg>
-      Continue with Google
-    </button>
-    <p class="auth-note">No password needed. One tap and you're in.</p>
+    <div id="auth-loading" class="auth-loading hidden" aria-live="polite">
+      <div class="auth-spinner"></div>
+      <p id="auth-loading-text" class="auth-loading-text">Opening Sampūrṇ…</p>
+    </div>
+    <div id="auth-body">
+      <p class="auth-desc">Sign in to save your habits across all devices.</p>
+      <p class="auth-error" id="auth-err"></p>
+      <button class="google-btn" id="google-btn" onclick="Auth.googleSignIn()">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+      <p class="auth-note">No password needed. One tap and you're in.</p>
+    </div>
   </div>
 </div>
+<script>
+  (function () {
+    try {
+      var q = window.location.search || '';
+      var h = window.location.hash || '';
+      var isOAuth = q.indexOf('code=') !== -1 || h.indexOf('access_token=') !== -1;
+      var hasToken = false;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('sb-') === 0 && k.indexOf('-auth-token') !== -1 && localStorage.getItem(k)) {
+          hasToken = true;
+          break;
+        }
+      }
+      if (isOAuth || hasToken) {
+        var body = document.getElementById('auth-body');
+        var loader = document.getElementById('auth-loading');
+        var txt = document.getElementById('auth-loading-text');
+        if (body) body.classList.add('hidden');
+        if (loader) loader.classList.remove('hidden');
+        if (txt) txt.textContent = isOAuth ? 'Completing Google sign-in…' : 'Opening Sampūrṇ…';
+      }
+    } catch (e) {}
+  })();
+</script>
 
 <!-- MAIN APP -->
 <div id="app-screen" class="hidden">
